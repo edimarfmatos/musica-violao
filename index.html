@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Aula Interativa de Violão</title>
+
+<style>
+body{
+    margin:0;
+    background:#111;
+    font-family:Arial;
+    text-align:center;
+    color:white;
+}
+
+.container{
+    width:100%;
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+}
+
+.braco{
+    position:relative;
+    width:100%;
+    height:300px;
+    background:linear-gradient(#3a2a1a,#2a1a0f);
+    border-radius:10px;
+    margin-bottom:30px;
+    overflow:hidden;
+}
+
+/* CORDAS (espelhadas corretamente) */
+.corda{
+    position:absolute;
+    width:100%;
+    height:2px;
+    background:#ddd;
+}
+
+.c6{top:40px;}   /* Mi grossa */
+.c5{top:80px;}   /* Lá */
+.c4{top:120px;}  /* Ré */
+.c3{top:160px;}  /* Sol */
+.c2{top:200px;}  /* Si */
+.c1{top:240px;}  /* Mi fina */
+
+/* NOMES DAS CORDAS (AGORA MAIORES) */
+.nome-corda{
+    position:absolute;
+    left:10px;
+    font-size:20px;
+    font-weight:bold;
+    color:#00ffcc;
+}
+
+/* casas */
+.casa{
+    position:absolute;
+    height:100%;
+    width:2px;
+    background:#777;
+}
+
+/* bolinhas */
+.nota{
+    position:absolute;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    background:#ffcc00;
+    color:black;
+    font-weight:bold;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transform:translate(-50%,-50%);
+    box-shadow:0 0 10px #ffcc00;
+    font-size:12px;
+}
+
+/* pestana vertical */
+.pestana{
+    position:absolute;
+    width:14px;
+    height:220px;
+    background:red;
+    border-radius:8px;
+    transform:translate(-50%, -50%);
+    box-shadow:0 0 10px red;
+}
+
+.dedo1{
+    position:absolute;
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    background:red;
+    color:white;
+    font-weight:bold;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transform:translate(-50%,-50%);
+    box-shadow:0 0 12px red;
+}
+
+/* botões */
+.botoes{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+}
+
+button{
+    padding:10px 15px;
+    font-size:15px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    background:#333;
+    color:white;
+}
+
+button:hover{
+    background:#ff9900;
+}
+
+.limpar{
+    background:#aa0000;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h2>Aula Interativa de Violão</h2>
+
+<div class="braco" id="braco">
+
+    <div class="corda c6"></div>
+    <div class="corda c5"></div>
+    <div class="corda c4"></div>
+    <div class="corda c3"></div>
+    <div class="corda c2"></div>
+    <div class="corda c1"></div>
+
+</div>
+
+<div class="botoes">
+    <!-- Maiores -->
+    <button onclick="mostrarAcorde('C')">Dó</button>
+    <button onclick="mostrarAcorde('D')">Ré</button>
+    <button onclick="mostrarAcorde('E')">Mi</button>
+    <button onclick="mostrarAcorde('F')">Fá</button>
+    <button onclick="mostrarAcorde('G')">Sol</button>
+    <button onclick="mostrarAcorde('A')">Lá</button>
+    <button onclick="mostrarAcorde('B')">Si</button>
+
+    <!-- Menores -->
+    <button onclick="mostrarAcorde('Cm')">Dó m</button>
+    <button onclick="mostrarAcorde('Dm')">Ré m</button>
+    <button onclick="mostrarAcorde('Em')">Mi m</button>
+    <button onclick="mostrarAcorde('Fm')">Fá m</button>
+    <button onclick="mostrarAcorde('Gm')">Sol m</button>
+    <button onclick="mostrarAcorde('Am')">Lá m</button>
+    <button onclick="mostrarAcorde('Bm')">Si m</button>
+
+    <button class="limpar" onclick="limpar()">Limpar</button>
+</div>
+
+</div>
+
+<script>
+const braco = document.getElementById("braco");
+
+const totalCasas = 10;
+const alturaCordas = [240,200,160,120,80,40];
+
+for(let i=1;i<=totalCasas;i++){
+    const casa = document.createElement("div");
+    casa.className="casa";
+    casa.style.left=(i*(100/(totalCasas+1)))+"%";
+    braco.appendChild(casa);
+}
+
+const nomesCordas = ["Mi","Si","Sol","Ré","Lá","Mi"];
+
+nomesCordas.forEach((nome,i)=>{
+    const label = document.createElement("div");
+    label.className="nome-corda";
+    label.style.top = (alturaCordas[i]-12)+"px";
+    label.innerText = nome;
+    braco.appendChild(label);
+});
+
+const acordes = {
+
+C:{ notas:[
+ {c:2,casa:1,nota:"C"},
+ {c:4,casa:2,nota:"E"},
+ {c:5,casa:3,nota:"C"}
+]},
+
+D:{ notas:[
+ {c:1,casa:2,nota:"F#"},
+ {c:2,casa:3,nota:"D"},
+ {c:3,casa:2,nota:"A"}
+]},
+
+E:{ notas:[
+ {c:3,casa:1,nota:"G#"},
+ {c:4,casa:2,nota:"E"},
+ {c:5,casa:2,nota:"B"}
+]},
+
+F:{ notas:[
+ {c:3,casa:2,nota:"A"},
+ {c:5,casa:3,nota:"C"}
+], pestana:1},
+
+G:{ notas:[
+ {c:1,casa:3,nota:"G"},
+ {c:5,casa:2,nota:"B"},
+ {c:6,casa:3,nota:"G"}
+]},
+
+A:{ notas:[
+ {c:2,casa:2,nota:"C#"},
+ {c:3,casa:2,nota:"A"},
+ {c:4,casa:2,nota:"E"}
+]},
+
+B:{ notas:[
+ {c:2,casa:4,nota:"D#"},
+ {c:3,casa:4,nota:"F#"},
+ {c:4,casa:4,nota:"B"}
+]},
+
+Cm:{ notas:[
+ {c:2,casa:4,nota:"D#"},
+ {c:3,casa:5,nota:"G"},
+ {c:4,casa:5,nota:"C"}
+], pestana:3},
+
+Dm:{ notas:[
+ {c:1,casa:1,nota:"F"},
+ {c:2,casa:3,nota:"D"},
+ {c:3,casa:2,nota:"A"}
+]},
+
+Em:{ notas:[
+ {c:4,casa:2,nota:"E"},
+ {c:5,casa:2,nota:"B"}
+]},
+
+Fm:{ notas:[
+ {c:3,casa:3,nota:"G#"},
+ {c:5,casa:3,nota:"C"}
+], pestana:1},
+
+Gm:{ notas:[
+ {c:2,casa:3,nota:"D"},
+ {c:3,casa:3,nota:"G"},
+ {c:4,casa:5,nota:"G"}
+]},
+
+Am:{ notas:[
+ {c:2,casa:1,nota:"C"},
+ {c:3,casa:2,nota:"A"},
+ {c:4,casa:2,nota:"E"}
+]},
+
+Bm:{ notas:[
+ {c:2,casa:3,nota:"D"},
+ {c:3,casa:4,nota:"F#"},
+ {c:4,casa:4,nota:"B"}
+], pestana:2}
+
+};
+
+function limpar(){
+    document.querySelectorAll(".nota,.pestana,.dedo1").forEach(e=>e.remove());
+}
+
+function mostrarAcorde(nome){
+    limpar();
+    const acorde = acordes[nome];
+    if(!acorde) return;
+
+    acorde.notas.forEach(n=>{
+        const div = document.createElement("div");
+        div.className="nota";
+        const posX = (n.casa*(100/(totalCasas+1))) - (50/(totalCasas+1));
+        div.style.left = posX+"%";
+        div.style.top = alturaCordas[n.c-1]+"px";
+        div.innerText=n.nota;
+        braco.appendChild(div);
+    });
+
+    if(acorde.pestana){
+        const posX = (acorde.pestana*(100/(totalCasas+1))) - (50/(totalCasas+1));
+        const pest = document.createElement("div");
+        pest.className="pestana";
+        pest.style.left = posX+"%";
+        pest.style.top = "150px";
+        braco.appendChild(pest);
+
+        const dedo = document.createElement("div");
+        dedo.className="dedo1";
+        dedo.innerText="1";
+        dedo.style.left = posX+"%";
+        dedo.style.top = "25px";
+        braco.appendChild(dedo);
+    }
+}
+</script>
+
+</body>
+</html>
